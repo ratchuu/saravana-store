@@ -30,7 +30,8 @@ try{
  }
  db.exec('COMMIT');
 }catch(e){db.exec('ROLLBACK');throw e;}
-if(!prod&&!db.prepare("SELECT 1 FROM settings WHERE key='seeded'").get()){
+const seedDemoCatalog=!prod||process.env.SEED_DEMO_CATALOG==='true';
+if(seedDemoCatalog&&!db.prepare("SELECT 1 FROM settings WHERE key='seeded'").get()){
  db.exec('BEGIN');
  const insert=db.prepare('INSERT INTO products(name,category,unit,icon,price,stock) VALUES(?,?,?,?,?,?)');
  for(const p of [['Avocado','Produce','each','🥑',12900,25],['Strawberries','Produce','250 g','🍓',14900,20],['Broccoli','Produce','1 head','🥦',8500,30],['Oranges','Produce','1 kg bag','🍊',11900,25],['Free-range eggs','Dairy & eggs','12 count','🥚',13900,25],['Whole milk','Dairy & eggs','1 litre','🥛',6900,20],['Sourdough loaf','Bakery','1 loaf','🍞',22900,15],['Long-grain rice','Pantry','1 kg bag','🍚',9900,30]]) insert.run(...p);
